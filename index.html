@@ -197,7 +197,7 @@ dialog::backdrop{background:rgba(10,14,30,.55)}
 <script>
 (function(){
 'use strict';
-var TOKEN='__TOKEN__', META={"ep-student":{"label":"EnglishPath — الطالب","file":"ep-student.csv","re":"^EP\\d+,","active":"active","revoked":"revoked","site":"https://hhnizwa-a11y.github.io/english-path/","nameInSite":false,"msg":"شكرًا لشرائكم تطبيق EnglishPath — مسار اللغة الإنجليزية (نسخة الطالب)."},"ep-teacher":{"label":"EnglishPath — المعلّم","file":"ep-teacher.csv","re":"^EPT\\d+,","active":"active","revoked":"revoked","site":"https://hhnizwa-a11y.github.io/english-path-teacher/","nameInSite":false,"msg":"شكرًا لشرائكم نسخة المعلّم من تطبيق EnglishPath — مسار اللغة الإنجليزية."},"eif":{"label":"English is fun","file":"eif.csv","re":"^RB\\d+,","active":"web","revoked":"web-revoked","site":"https://hhnizwa-a11y.github.io/english-is-fun/","nameInSite":true,"msg":"شكرًا لشرائكم حزمة «English is fun» للصف الأول."},"mif":{"label":"Maths is Fun","file":"mif.csv","re":"^MF\\d+,","active":"web","revoked":"web-revoked","site":"https://hhnizwa-a11y.github.io/learning-is-fun/maths/","nameInSite":true,"msg":"شكرًا لشرائكم حزمة «Maths is Fun» للصف الأول."}}, $=function(id){return document.getElementById(id)};
+var TOKEN='__TOKEN__', META={"ep-student":{"label":"EnglishPath — الطالب","file":"ep-student.csv","re":"^EP\\d+,","active":"active","revoked":"revoked","site":"https://hhnizwa-a11y.github.io/english-path/","nameInSite":false,"parent":true,"msg":"شكرًا لشرائكم تطبيق EnglishPath — مسار اللغة الإنجليزية (نسخة الطالب)."},"ep-teacher":{"label":"EnglishPath — المعلّم","file":"ep-teacher.csv","re":"^EPT\\d+,","active":"active","revoked":"revoked","site":"https://hhnizwa-a11y.github.io/english-path-teacher/","nameInSite":false,"msg":"شكرًا لشرائكم نسخة المعلّم من تطبيق EnglishPath — مسار اللغة الإنجليزية."},"eif":{"label":"English is fun","file":"eif.csv","re":"^RB\\d+,","active":"web","revoked":"web-revoked","site":"https://hhnizwa-a11y.github.io/english-is-fun/","nameInSite":true,"parent":true,"msg":"شكرًا لشرائكم حزمة «English is fun» للصف الأول."},"mif":{"label":"Maths is Fun","file":"mif.csv","re":"^MF\\d+,","active":"web","revoked":"web-revoked","site":"https://hhnizwa-a11y.github.io/learning-is-fun/maths/","nameInSite":true,"parent":true,"msg":"شكرًا لشرائكم حزمة «Maths is Fun» للصف الأول."}}, $=function(id){return document.getElementById(id)};
 var WEB=TOKEN.indexOf('__TOK')===0;              // بلا خادم الحاسوب: لوحة الإنترنت تقرأ المستودع الخاصّ مباشرة
 var STORE={owner:'hhnizwa-a11y',repo:'codes-data',branch:'main'}, LSK='codes-panel-v1';
 var cur=null, products={}, rows=[], acts=[], actNote='', pick=null, lastText='', lastCode='';
@@ -209,7 +209,17 @@ function copy(t){return navigator.clipboard.writeText(t).then(function(){return 
 // أرقام الهاتف: لوحة مفاتيح الهاتف قد تكتب أرقامًا عربيّة فتُحوَّل إلى 0-9
 function digits(s){return String(s||'').replace(/[٠-٩]/g,function(c){return String(c.charCodeAt(0)-0x660)}).replace(/[۰-۹]/g,function(c){return String(c.charCodeAt(0)-0x6f0)}).replace(/[^\d]/g,'').replace(/^00/,'')}
 function waPhone(s){var d=digits(s);return d.length===8?'968'+d:d}
-function buyerText(p,code){var m=META[p];return 'السلام عليكم ورحمة الله وبركاته،\n'+m.msg+'\n\nرابط التطبيق: '+m.site+'\nرمز التفعيل: '+code+'\n\nافتحوا الرابط، واكتبوا الرمز، ثمّ اضغطوا «تفعيل». هذا الرمز خاصّ بكم.'}
+/* the message a buyer receives: the link and the code, then the way to put the app on the phone FIRST and to type the
+   code inside it (the code works on one device, and on iPhone and iPad the installed app counts as another device than
+   Safari), then the parent's app where the product has one (META[p].parent). WhatsApp shows *…* in bold. */
+function buyerText(p,code){var m=META[p],L=['السلام عليكم ورحمة الله وبركاته،',m.msg,'','رابط التطبيق: '+m.site,'رمز التفعيل: '+code,'',
+  '📲 *أولًا: نزّلوا التطبيق على الجهاز*',
+  '• أندرويد: افتحوا الرابط في Chrome، ثم اضغطوا زر «تثبيت» في الصفحة، أو من القائمة ⋮ اختاروا «تثبيت التطبيق».',
+  '• آيفون وآيباد: افتحوا الرابط في Safari، ثم اضغطوا زر المشاركة ⬆️ واختاروا «إضافة إلى الشاشة الرئيسية».','',
+  '🔑 *ثانيًا: التفعيل*',
+  'افتحوا التطبيق من أيقونته على الشاشة، واكتبوا الرمز، ثمّ اضغطوا «تفعيل». الرمز خاصّ بكم، ويُفعَّل به التطبيق على جهاز واحد.'];
+  if(m.parent)L.push('','👨‍👩‍👧 *تطبيق وليّ الأمر* لمتابعة التقدّم:',m.site+'parent.html','يُنزَّل على هاتف وليّ الأمر بالطريقة نفسها، ويُفتح بالرمز نفسه.');
+  return L.join('\n')}
 
 /* ------------------------------------------------ لوحة الإنترنت: GitHub مباشرة بمفتاح محفوظ مشفّرًا برقم سرّي */
 var ghTok=null;
