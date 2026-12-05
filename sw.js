@@ -1,5 +1,5 @@
 // يحفظ واجهة اللوحة فقط (لا بيانات). الصفحة من الشبكة أوّلًا؛ GitHub API لا يمرّ من هنا.
-const C = 'codes-panel-b94363c4bd', FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const C = 'codes-panel-c3f7053a56', FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(FILES))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('codes-panel-') && k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
