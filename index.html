@@ -270,8 +270,8 @@ function sha256hex(t){return crypto.subtle.digest('SHA-256',new TextEncoder().en
 function webApi(path,b){
   var u=new URL(path,location.href),p=u.searchParams.get('p')||(b&&b.p),m=META[p];
   if(u.pathname.slice(-12)==='/api/summary'){var keys=Object.keys(META);
-    return Promise.all([Promise.all(keys.map(function(k){return getFile(META[k].file)})),getFile('published.json').then(function(f){return JSON.parse(f.text)},function(){return {}}),webActs()])
-    .then(function(all){var out={};return Promise.all(keys.map(function(k,i){var r=parseRows(k,all[0][i].text),M=META[k];
+    return Promise.all([Promise.all(keys.map(function(k){return getFile(META[k].file).catch(function(e){return {err:e}})})),getFile('published.json').then(function(f){return JSON.parse(f.text)},function(){return {}}),webActs()])
+    .then(function(all){var out={};return Promise.all(keys.map(function(k,i){var M=META[k];if(all[0][i].err){out[k]={label:M.label,site:M.site,error:'سجلّه لم يصل إلى لوحة الإنترنت بعد: افتح لوحة الحاسوب مرة واحدة'};return null}var r=parseRows(k,all[0][i].text);
       return (M.nameInSite&&all[1][k]?sha256hex(all[0][i].text):Promise.resolve(null)).then(function(h){
         out[k]={label:M.label,site:M.site,nameInSite:M.nameInSite,active:r.filter(function(x){return x.status==='active'}).length,activated:activatedCount(k,r,all[2].rows),
           free:r.filter(function(x){return x.status==='active'&&!x.given}).length,given:r.filter(function(x){return x.given}).length,
