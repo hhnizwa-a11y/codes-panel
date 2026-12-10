@@ -25,6 +25,11 @@ header .note{color:var(--soft);font-size:13px}
 #busy{margin-inline-start:auto;font-weight:700;color:var(--warn)}
 main{max-width:1180px;margin:0 auto;padding:16px}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.nav{display:grid;gap:8px;margin-bottom:12px}.navrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.navrow>b{min-width:64px;color:var(--soft);font-size:.9em}
+.chip{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 13px;font:inherit;font-weight:700;cursor:pointer}
+.chip small{font-weight:400;opacity:.75;margin-inline-start:4px}.chip[aria-pressed=true]{border-color:var(--brand);background:var(--brand);color:#fff}
+.chip:disabled{opacity:.4;cursor:default}
 .tab{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer;text-align:right;min-width:210px}
 .tab small{display:block;font-weight:400;color:var(--soft)}
 .tab[aria-selected=true]{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand) inset}
@@ -96,6 +101,7 @@ dialog::backdrop{background:rgba(10,14,30,.55)}
   <span class="hbtns" id="webBtns" hidden><button class="btn sm" id="btnLink" type="button">📱 ربط جهاز آخر</button><button class="btn sm" id="btnLock" type="button">🔒 قفل</button></span>
 </header>
 <main>
+  <nav class="nav" id="nav" aria-label="تصفّح التطبيقات"></nav>
   <div class="tabs" role="tablist" id="tabs"></div>
 
   <div class="grid">
@@ -197,7 +203,7 @@ dialog::backdrop{background:rgba(10,14,30,.55)}
 <script>
 (function(){
 'use strict';
-var TOKEN='__TOKEN__', META={"ep-student":{"label":"EnglishPath — الطالب","file":"ep-student.csv","re":"^EP\\d+,","active":"active","revoked":"revoked","site":"https://hhnizwa-a11y.github.io/english-path/","nameInSite":false,"parent":true,"msg":"شكرًا لشرائكم تطبيق EnglishPath — مسار اللغة الإنجليزية (نسخة الطالب)."},"ep-teacher":{"label":"EnglishPath — المعلّم","file":"ep-teacher.csv","re":"^EPT\\d+,","active":"active","revoked":"revoked","site":"https://hhnizwa-a11y.github.io/english-path-teacher/","nameInSite":false,"msg":"شكرًا لشرائكم نسخة المعلّم من تطبيق EnglishPath — مسار اللغة الإنجليزية."},"eif":{"label":"English is fun","file":"eif.csv","re":"^RB\\d+,","active":"web","revoked":"web-revoked","site":"https://hhnizwa-a11y.github.io/english-is-fun/","nameInSite":true,"parent":true,"msg":"شكرًا لشرائكم حزمة «English is fun» للصف الأول."},"mif":{"label":"Maths is Fun","file":"mif.csv","re":"^MF\\d+,","active":"web","revoked":"web-revoked","site":"https://hhnizwa-a11y.github.io/learning-is-fun/maths/","nameInSite":true,"parent":true,"msg":"شكرًا لشرائكم حزمة «Maths is Fun» للصف الأول."},"sif":{"label":"Science is Fun","file":"sif.csv","re":"^SF\\d+,","active":"web","revoked":"web-revoked","site":"https://hhnizwa-a11y.github.io/learning-is-fun/science/","nameInSite":true,"parent":true,"msg":"شكرًا لشرائكم حزمة «Science is Fun» للصف الأول."},"ratel":{"label":"رتل — مقرر التلاوة والحفظ","file":"ratel.csv","re":"^RT\\d+,","active":"web","revoked":"web-revoked","site":"https://ratel-nizwa.web.app/","nameInSite":false,"parent":false,"msg":"شكرًا لشرائكم «مقرر التلاوة والحفظ للصفوف ١–١٢» في تطبيق «رتل» (ريالان). يُكتب الرمز في الصفحة الرئيسية: اضغطوا شريط «مقرر التلاوة والحفظ» ثم «تفعيل»."}}, $=function(id){return document.getElementById(id)};
+var TOKEN='__TOKEN__', META={"ep-student":{"cls":{"sector":"other"},"label":"EnglishPath — الطالب","file":"ep-student.csv","re":"^EP\\d+,","active":"active","revoked":"revoked","site":"https://hhnizwa-a11y.github.io/english-path/","nameInSite":false,"parent":true,"msg":"شكرًا لشرائكم تطبيق EnglishPath — مسار اللغة الإنجليزية (نسخة الطالب)."},"ep-teacher":{"cls":{"sector":"other"},"label":"EnglishPath — المعلّم","file":"ep-teacher.csv","re":"^EPT\\d+,","active":"active","revoked":"revoked","site":"https://hhnizwa-a11y.github.io/english-path-teacher/","nameInSite":false,"msg":"شكرًا لشرائكم نسخة المعلّم من تطبيق EnglishPath — مسار اللغة الإنجليزية."},"eif":{"cls":{"sector":"private","grade":1,"subject":"english"},"label":"English is fun","file":"eif.csv","re":"^RB\\d+,","active":"web","revoked":"web-revoked","site":"https://hhnizwa-a11y.github.io/english-is-fun/","nameInSite":true,"parent":true,"msg":"شكرًا لشرائكم حزمة «English is fun» للصف الأول."},"mif":{"cls":{"sector":"private","grade":1,"subject":"maths"},"label":"Maths is Fun","file":"mif.csv","re":"^MF\\d+,","active":"web","revoked":"web-revoked","site":"https://hhnizwa-a11y.github.io/learning-is-fun/maths/","nameInSite":true,"parent":true,"msg":"شكرًا لشرائكم حزمة «Maths is Fun» للصف الأول."},"sif":{"cls":{"sector":"private","grade":1,"subject":"science"},"label":"Science is Fun","file":"sif.csv","re":"^SF\\d+,","active":"web","revoked":"web-revoked","site":"https://hhnizwa-a11y.github.io/learning-is-fun/science/","nameInSite":true,"parent":true,"msg":"شكرًا لشرائكم حزمة «Science is Fun» للصف الأول."},"mgv":{"cls":{"sector":"gov","grade":1,"subject":"maths"},"label":"الرياضيات الممتعة (المنهج الحكومي)","file":"mgv.csv","re":"^MG\\d+,","active":"web","revoked":"web-revoked","site":"https://hhnizwa-a11y.github.io/learning-is-fun/maths-gov/","nameInSite":true,"parent":true,"msg":"شكرًا لشرائكم حزمة «الرياضيات الممتعة» للصف الأول (المنهج الحكومي)."},"egv":{"cls":{"sector":"gov","grade":1,"subject":"english"},"label":"English is Fun — Team Together Oman 1","file":"egv.csv","re":"^EG\\d+,","active":"web","revoked":"web-revoked","site":"https://hhnizwa-a11y.github.io/learning-is-fun/english-gov/","nameInSite":true,"parent":true,"msg":"شكرًا لشرائكم حزمة «English is Fun» للصف الأول الأساسي (كتاب Team Together Oman 1)."},"sgv":{"cls":{"sector":"gov","grade":1,"subject":"science"},"label":"العلوم الممتعة (المنهج الحكومي)","file":"sgv.csv","re":"^SG\\d+,","active":"web","revoked":"web-revoked","site":"https://hhnizwa-a11y.github.io/learning-is-fun/science-gov/","nameInSite":true,"parent":true,"msg":"شكرًا لشرائكم حزمة «العلوم الممتعة» للصف الأول (المنهج الحكومي)."},"agv":{"cls":{"sector":"gov","grade":1,"subject":"arabic"},"label":"أحب لغتي (المنهج الحكومي)","file":"agv.csv","re":"^AG\\d+,","active":"web","revoked":"web-revoked","site":"https://hhnizwa-a11y.github.io/learning-is-fun/arabic-gov/","nameInSite":true,"parent":true,"msg":"شكرًا لشرائكم حزمة «أحب لغتي» للصف الأول (المنهج الحكومي)."},"ratel":{"cls":{"sector":"other"},"label":"رتل — مقرر التلاوة والحفظ","file":"ratel.csv","re":"^RT\\d+,","active":"web","revoked":"web-revoked","site":"https://ratel-nizwa.web.app/","nameInSite":false,"parent":false,"msg":"شكرًا لشرائكم «مقرر التلاوة والحفظ للصفوف ١–١٢» في تطبيق «رتل» (ريالان). يُكتب الرمز في الصفحة الرئيسية: اضغطوا شريط «مقرر التلاوة والحفظ» ثم «تفعيل»."},"loan":{"cls":{"sector":"other"},"label":"حاسبة القروض","file":"loan.csv","re":"^LC\\d+,","active":"active","revoked":"revoked","site":"https://nizwadeveloper-store.com/apps/loan-calculator/","nameInSite":false,"parent":false,"msg":"شكرًا لشرائكم تطبيق «حاسبة القروض»."}}, $=function(id){return document.getElementById(id)};
 var WEB=TOKEN.indexOf('__TOK')===0;              // بلا خادم الحاسوب: لوحة الإنترنت تقرأ المستودع الخاصّ مباشرة
 var STORE={owner:'hhnizwa-a11y',repo:'codes-data',branch:'main'}, LSK='codes-panel-v1';
 var cur=null, products={}, rows=[], acts=[], actNote='', pick=null, lastText='', lastCode='';
@@ -342,10 +348,42 @@ function setupWeb(){
 
 /* ------------------------------------------------ الواجهة (مشتركة) */
 function loadSummary(){
-  return api('/api/summary').then(function(j){products=j.products;actNote=j.actNote||'';if(!cur||!products[cur]){cur=Object.keys(products)[0]}drawTabs();drawStats();setBusy(j.busy);
+  return api('/api/summary').then(function(j){products=j.products;actNote=j.actNote||'';if(cur&&products[cur])navTo(cur);var L=navList();if(!cur||L.indexOf(cur)<0){cur=L[0]||Object.keys(products)[0]}drawTabs();drawStats();setBusy(j.busy);
     if(j.sync){$('syncNote').textContent=j.sync.ok===false?('⚠️ '+j.sync.note):j.sync.ok?'· متزامنة مع لوحة الإنترنت':'';$('syncNote').style.color=j.sync.ok===false?'var(--warn)':''}})}
-function drawTabs(){
-  $('tabs').innerHTML=Object.keys(products).map(function(k){var p=products[k];
+/* 2026-12-11: browsing by sector, stage, grade and subject (products.mjs cls), the choice kept on this device */
+var SECT=[['gov','مدارس حكومية'],['private','مدارس خاصة'],['other','تطبيقات أخرى']],
+  STAGES=[[1,'المرحلة الأولى',1,4],[2,'المرحلة الثانية',5,10],[3,'ما بعد الأساسي',11,12]],
+  SUBJ=[['arabic','اللغة العربية'],['english','اللغة الإنجليزية'],['maths','الرياضيات'],['science','العلوم']],
+  GR=['','الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر'],
+  NAV={};try{NAV=JSON.parse(localStorage.getItem('codesNav')||'{}')||{}}catch(e){NAV={}}NAV.sub=NAV.sub||'all';
+function cls(k){return (META&&META[k]&&META[k].cls)||{sector:'other'}}
+function stageOf(g){for(var i=0;i<STAGES.length;i++)if(g>=STAGES[i][2]&&g<=STAGES[i][3])return STAGES[i][0];return 0}
+function navTo(k){var c=cls(k);NAV.s=c.sector;if(c.grade){NAV.st=stageOf(c.grade);NAV.g=c.grade}if(NAV.sub&&NAV.sub!=='all'&&NAV.sub!==c.subject)NAV.sub='all'}
+function navList(){var keys=Object.keys(products),by=function(f){return keys.filter(f)};
+  if(!by(function(k){return cls(k).sector===NAV.s}).length){var f=SECT.filter(function(x){return by(function(k){return cls(k).sector===x[0]}).length})[0];NAV.s=f?f[0]:'gov'}
+  var inS=by(function(k){return cls(k).sector===NAV.s});if(NAV.s==='other')return inS;
+  var st=function(n){return inS.filter(function(k){return stageOf(cls(k).grade)===n})};
+  if(!st(NAV.st).length){var f2=STAGES.filter(function(x){return st(x[0]).length})[0];NAV.st=f2?f2[0]:1}
+  var g=function(n){return st(NAV.st).filter(function(k){return cls(k).grade===n})};
+  if(!g(NAV.g).length){var S=STAGES[NAV.st-1];for(var i=S[2];i<=S[3];i++)if(g(i).length){NAV.g=i;break}}
+  var inG=g(NAV.g);if(NAV.sub!=='all'&&!inG.filter(function(k){return cls(k).subject===NAV.sub}).length)NAV.sub='all';
+  return NAV.sub==='all'?inG:inG.filter(function(k){return cls(k).subject===NAV.sub})}
+function drawNav(){var keys=Object.keys(products),n=function(f){return keys.filter(f).length},
+  chip=function(kind,v,label,count,on){return '<button class="chip" type="button" data-kind="'+kind+'" data-v="'+v+'" aria-pressed="'+on+'"'+(count?'':' disabled title="لا تطبيقات بعد"')+'>'+esc(label)+(count?'<small>'+count+'</small>':'')+'</button>'},
+  inS=function(k){return cls(k).sector===NAV.s},h='<div class="navrow"><b>المدارس</b>'+SECT.map(function(x){return chip('s',x[0],x[1],n(function(k){return cls(k).sector===x[0]}),x[0]===NAV.s)}).join('')+'</div>';
+  if(NAV.s!=='other'){
+    h+='<div class="navrow"><b>المرحلة</b>'+STAGES.map(function(x){return chip('st',x[0],x[1]+' ('+x[2]+'–'+x[3]+')',n(function(k){return inS(k)&&stageOf(cls(k).grade)===x[0]}),x[0]===NAV.st)}).join('')+'</div>';
+    var S=STAGES[NAV.st-1],g='';for(var i=S[2];i<=S[3];i++)g+=chip('g',i,'الصف '+GR[i],n(function(k){return inS(k)&&cls(k).grade===i}),i===NAV.g);
+    h+='<div class="navrow"><b>الصف</b>'+g+'</div>';
+    var inG=function(k){return inS(k)&&cls(k).grade===NAV.g};
+    h+='<div class="navrow"><b>المادة</b>'+chip('sub','all','كل المواد',n(inG),NAV.sub==='all')+SUBJ.map(function(x){return chip('sub',x[0],x[1],n(function(k){return inG(k)&&cls(k).subject===x[0]}),x[0]===NAV.sub)}).join('')+'</div>'}
+  $('nav').innerHTML=h;
+  Array.prototype.forEach.call($('nav').querySelectorAll('.chip'),function(b){b.onclick=function(){var v=b.dataset.v;NAV[b.dataset.kind]=b.dataset.kind==='s'||b.dataset.kind==='sub'?v:+v;
+    if(b.dataset.kind==='s'){NAV.st=0;NAV.g=0;NAV.sub='all'}if(b.dataset.kind==='st')NAV.g=0;
+    var L=navList();try{localStorage.setItem('codesNav',JSON.stringify(NAV))}catch(e){}
+    if(L.indexOf(cur)<0&&L.length){cur=L[0];resetGive();drawTabs();drawStats();loadRows().catch(function(e){say('giveMsg',e.message,'bad')})}else drawTabs()}})}
+function drawTabs(){var L=navList();drawNav();
+  $('tabs').innerHTML=L.map(function(k){var p=products[k];
     return '<button class="tab" role="tab" data-k="'+k+'" aria-selected="'+(k===cur)+'">'+esc(p.label)+(p.pending?'<span class="dot" title="يحتاج رفعًا"></span>':'')+
       '<small>'+(p.error?esc(p.error):('متاح '+p.free+' · مُسلَّم '+p.given))+'</small></button>'}).join('');
   Array.prototype.forEach.call($('tabs').children,function(b){b.onclick=function(){cur=b.dataset.k;resetGive();drawTabs();drawStats();loadRows().catch(function(e){say('giveMsg',e.message,'bad')})}})}
